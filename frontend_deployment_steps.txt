@@ -1,0 +1,180 @@
+============================================================
+  AMMAR FRONTEND — cPANEL DEPLOYMENT GUIDE
+  Domain  : https://www.ammar.com.bd
+  Backend : https://backend.ammar.com.bd
+  Package : frontend.zip  (Next.js 15 / Node.js 22)
+============================================================
+
+REQUIREMENTS
+------------
+  - cPanel with Node.js App Manager (Node 22.x)
+  - SSH / Terminal access  OR  cPanel File Manager
+  - Minimum 512 MB RAM for `npm run build`
+  - ~200 MB disk space after build
+
+
+STEP 1 — UPLOAD THE ZIP
+-----------------------
+  1. Log in to cPanel → File Manager
+  2. Navigate to the folder where the app will run, e.g.:
+       /home/<cpanel-user>/ammar_frontend/
+     (Create this folder if it doesn't exist)
+  3. Upload  frontend.zip  into that folder
+  4. Right-click the zip → Extract Here
+
+
+STEP 2 — CONFIGURE NODE.JS APP IN cPANEL
+-----------------------------------------
+  1. Go to cPanel → Setup Node.js App
+  2. Click  "Create Application"
+  3. Fill in:
+       Node.js version : 22.x  (select latest 22.x available)
+       Application mode: Production
+       Application root: /home/<cpanel-user>/ammar_frontend
+       Application URL : www.ammar.com.bd   (or ammar.com.bd)
+       Application startup file: server.js
+  4. Click  "Create"  — cPanel sets PATH automatically.
+
+
+STEP 3 — INSTALL DEPENDENCIES
+------------------------------
+  In cPanel → Node.js App, click  "Run NPM Install"
+    OR open Terminal / SSH and run:
+
+    cd /home/<cpanel-user>/ammar_frontend
+    npm install --legacy-peer-deps
+
+  NOTE: The postinstall script automatically removes `sharp`
+        (not needed on cPanel — unoptimized images are used).
+
+
+STEP 4 — BUILD THE APP
+-----------------------
+  In SSH / Terminal:
+
+    cd /home/<cpanel-user>/ammar_frontend
+    npm run build
+
+  Expected output ends with:
+    ✓ Compiled successfully
+    Route (pages) ...
+
+  This reads  .env.production  for API URLs and Firebase keys.
+  Do NOT create a  .env.local  file — it would override production values.
+
+
+STEP 5 — START / RESTART THE APP
+----------------------------------
+  Option A — cPanel UI:
+    Go to  Setup Node.js App → click  "Restart"
+
+  Option B — SSH:
+    cd /home/<cpanel-user>/ammar_frontend
+    npm start
+    (or use PM2 if available: pm2 start server.js --name ammar-frontend)
+
+
+STEP 6 — VERIFY
+---------------
+  1. Open  https://www.ammar.com.bd  in browser
+  2. Check homepage loads without errors
+  3. Check browser DevTools → Network → confirm API calls go to
+       https://backend.ammar.com.bd
+  4. Test login (phone number field should show +88 prefix)
+  5. Test checkout page → payment methods appear as modern cards
+
+
+ENVIRONMENT VARIABLES (.env.production)
+-----------------------------------------
+  These are already set in the uploaded package. Do NOT edit unless
+  you need to change API endpoints or keys.
+
+    NEXT_PUBLIC_BASE_URL=https://backend.ammar.com.bd
+    NEXT_CLIENT_HOST_URL=https://www.ammar.com.bd
+    NEXT_PUBLIC_SITE_URL=https://www.ammar.com.bd
+    NEXT_PUBLIC_SITE_VERSION=3.7
+    NEXT_PUBLIC_GOOGLE_CLIENT_ID=<your-google-oauth-client-id>
+    NEXT_PUBLIC_FIREBASE_API_KEY=<your-firebase-key>
+    NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN=ammarshop-1c683.firebaseapp.com
+    NEXT_PUBLIC_FIREBASE_PROJECT_ID=ammarshop-1c683
+    NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET=ammarshop-1c683.firebasestorage.app
+    NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID=1073104261549
+
+  If you add NEXT_PUBLIC_FIREBASE_APP_ID or NEXT_PUBLIC_FIREBASE_VAPID_KEY
+  in the future, add them here and rebuild.
+
+
+UPDATING THE SITE
+-----------------
+  For code changes:
+    1. Edit the source files locally
+    2. Rebuild  frontend.zip  (same process as this guide)
+    3. Upload and extract, overwriting old files
+    4. Run  npm install  (if package.json changed)
+    5. Run  npm run build
+    6. Restart the app
+
+  Quick restart only (no code change):
+    cPanel → Setup Node.js App → Restart
+
+
+TROUBLESHOOTING
+---------------
+  Build fails "Cannot find module 'sharp'":
+    → Run: npm uninstall sharp   then retry npm run build
+
+  Port conflict on startup:
+    → Edit server.js: change  const PORT = process.env.PORT || 3000
+      to match the port cPanel assigned to your app.
+
+  API calls failing (CORS / 502):
+    → Confirm NEXT_PUBLIC_BASE_URL in .env.production matches backend
+    → Check backend CORS whitelist includes https://www.ammar.com.bd
+
+  Blank page / hydration errors:
+    → Check browser console — likely a missing env variable
+    → Ensure no .env.local file exists in the deployment folder
+
+  Images not loading:
+    → next.config.js has  images: { unoptimized: true }  — this is correct
+      for cPanel (no sharp). If images still fail, check public/ folder
+      was fully extracted.
+
+
+FILES CHANGED IN THIS RELEASE (v3.7)
+--------------------------------------
+  - src/components/custom-component/CustomPhoneInput.js
+      Phone input rewritten: removed react-phone-input-2 library,
+      now uses plain MUI TextField with +88 adornment.
+
+  - src/components/checkout/PaymentMethodCard.js
+      Modern compact card design (68px height, brand-color border on selection).
+
+  - src/components/checkout/item-checkout/OtherModulePayment.js
+      COD + digital payments unified in same grid; offline payment as accordion.
+
+  - src/components/footer/footer-middle/FooterMiddle.js
+      Simplified footer: logo + social links + app store buttons only.
+
+  - src/components/footer/footer-middle/SocialLinks.js
+      Added WhatsApp and Messenger icon support.
+
+  - src/api-manage/MainApi.js
+      Fixed syntax error (missing semicolons on lines 23-24).
+
+  - src/components/landing-page/QRCodeClients.js
+      Fixed SSR fallback URL (was literal string, now real domain).
+
+  - src/components/checkout/Prescription/SinglePrescriptionUpload.js
+      Replaced hardcoded test URL with env variable.
+
+  - src/utils/staticCredential.js
+      Replaced hardcoded dev redirect URI with env variable.
+
+  - .env.production
+      Updated to www.ammar.com.bd, cleaned up unused entries.
+
+============================================================
+  Built: 2026-04-23
+  By   : Claude Code (Anthropic)
+============================================================

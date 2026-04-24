@@ -1,0 +1,83 @@
+# Large zip files
+*.zip
+
+# Temporary files
+tmp_*
+_tmp_*
+
+# Log files
+*.log
+*.err.log
+*.out.log
+
+# SQL dump files (may contain sensitive data)
+*.sql
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Node modules
+node_modules/
+
+# Build outputs
+build/
+dist/
+.next/
+
+# Environment files
+.env
+.env.local
+.env.production
+
+# Staging/temp folders
+_deploy_staging/
+_package_stage/
+_package_stage_linuxsafe/
+_prod_omit_dev_test/
+_prod_omit_dev_test2/
+_serverjs_source_stage/
+_serverjs_source_stage_v2/
+_serverjs_source_stage_v3/
+_staging/
+_staging_backend_cors_fix_20260423_v2/
+_consolidated_cpanel_fix/
+_cpanel_startup_fix/
+_dep_fix_patch/
+_tmp_backend_customer_profile_api_fix/
+_tmp_backend_order_status_fix/
+_tmp_live_patch_test/
+_tmp_live_patch_test2/
+_tmp_live_patch_test3/
+_zip_stage_backend_full_20260416/
+_zip_stage_loyalty_report_fix/
+_zip_stage_order_status_fix/
+_zip_stage_order_status_fix_root/
+_zip_stage_order_status_fix_root_v2/
+_zip_stage_order_status_fix_root_v3/
+_zip_stage_order_status_fix_root_v4/
+_zip_stage_wallet_report_fix/
+_zip_stage_wallet_report_fix_v2/
+_zip_verify/
+_zip_verify2/
+
+# Image/screenshots
+*.png
+*.jpg
+*.jpeg
+
+# Config/credential temp files
+_tmp_config.json
+_tmp_config_livecheck.json
+_tmp_manual_login.json
+_tmp_otp_login.json
+_tmp_order_place_payload.json
+tmp_order_payload.json
+
+# XML dump files
+*.xml
+
+# Text dump files
+tmp_logcat_after_submit.txt
+tmp_logcat_after_submit2.txt
+tmp_restart_logcat.txt
